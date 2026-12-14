@@ -1,0 +1,25 @@
+{
+  "sdk": "Navoryta 0.1.0",
+  "build": "Release, MSVC 1944",
+  "hardwareThreads": 28,
+  "quick": false,
+  "peakWorkingSetBytes": 1162678272,
+  "results": [
+    {"group": "Agent", "name": "update_with_requests", "params": "100 agents, grid 256", "samples": 60, "meanUs": 1.90333, "p50Us": 1.8, "p95Us": 1.9, "p99Us": 4.1, "maxUs": 7.2, "itemsPerSecond": 5.25394e+07, "allocsPerCall": 1.95, "cpuUtilization": 0, "note": "budget 256 dispatch/update"},
+    {"group": "Agent", "name": "update_steady", "params": "100 agents, grid 256", "samples": 234362, "meanUs": 1.23948, "p50Us": 1.2, "p95Us": 1.3, "p99Us": 1.9, "maxUs": 276.6, "itemsPerSecond": 8.06792e+07, "allocsPerCall": 0.000140808, "cpuUtilization": 0.989581, "note": ""},
+    {"group": "Agent", "name": "update_obstacle_moving", "params": "100 agents, grid 256", "samples": 55312, "meanUs": 5.38467, "p50Us": 5, "p95Us": 6.7, "p99Us": 9.9, "maxUs": 382.3, "itemsPerSecond": 1.85712e+07, "allocsPerCall": 17.0682, "cpuUtilization": 0.989575, "note": ""},
+    {"group": "Agent", "name": "counters", "params": "100 agents, grid 256", "samples": 0, "meanUs": 0, "p50Us": 0, "p95Us": 0, "p99Us": 0, "maxUs": 0, "itemsPerSecond": 0, "allocsPerCall": 0, "cpuUtilization": -1, "note": "requests 100, replans 0, validations 0"},
+    {"group": "Agent", "name": "update_with_requests", "params": "1000 agents, grid 256", "samples": 60, "meanUs": 34.0867, "p50Us": 14.9, "p95Us": 17.7, "p99Us": 49.3, "maxUs": 1120.6, "itemsPerSecond": 2.9337e+07, "allocsPerCall": 7.75, "cpuUtilization": 0, "note": "budget 256 dispatch/update"},
+    {"group": "Agent", "name": "update_steady", "params": "1000 agents, grid 256", "samples": 19950, "meanUs": 14.9824, "p50Us": 12.3, "p95Us": 32.3, "p99Us": 45.3, "maxUs": 544.8, "itemsPerSecond": 6.6745e+07, "allocsPerCall": 0.00135338, "cpuUtilization": 0.989549, "note": ""},
+    {"group": "Agent", "name": "update_obstacle_moving", "params": "1000 agents, grid 256", "samples": 17238, "meanUs": 17.3696, "p50Us": 16.4, "p95Us": 20.7, "p99Us": 28.6, "maxUs": 578.6, "itemsPerSecond": 5.75717e+07, "allocsPerCall": 17.0819, "cpuUtilization": 1.04164, "note": ""},
+    {"group": "Agent", "name": "counters", "params": "1000 agents, grid 256", "samples": 0, "meanUs": 0, "p50Us": 0, "p95Us": 0, "p99Us": 0, "maxUs": 0, "itemsPerSecond": 0, "allocsPerCall": 0, "cpuUtilization": -1, "note": "requests 1000, replans 0, validations 0"},
+    {"group": "Agent", "name": "update_with_requests", "params": "10000 agents, grid 1024", "samples": 60, "meanUs": 248.435, "p50Us": 179.6, "p95Us": 404.6, "p99Us": 718, "maxUs": 1984.9, "itemsPerSecond": 4.0252e+07, "allocsPerCall": 5.7, "cpuUtilization": 5.04071, "note": "budget 256 dispatch/update"},
+    {"group": "Agent", "name": "update_steady", "params": "10000 agents, grid 1024", "samples": 574, "meanUs": 522.886, "p50Us": 503, "p95Us": 661.9, "p99Us": 843.2, "maxUs": 999.4, "itemsPerSecond": 1.91246e+07, "allocsPerCall": 0.0313589, "cpuUtilization": 0.98885, "note": ""},
+    {"group": "Agent", "name": "update_obstacle_moving", "params": "10000 agents, grid 1024", "samples": 17, "meanUs": 18337.8, "p50Us": 19561.7, "p95Us": 28074.7, "p99Us": 30075.8, "maxUs": 30075.8, "itemsPerSecond": 545323, "allocsPerCall": 357.353, "cpuUtilization": 7.96857, "note": ""},
+    {"group": "Agent", "name": "counters", "params": "10000 agents, grid 1024", "samples": 0, "meanUs": 0, "p50Us": 0, "p95Us": 0, "p99Us": 0, "maxUs": 0, "itemsPerSecond": 0, "allocsPerCall": 0, "cpuUtilization": -1, "note": "requests 10396, replans 396, validations 36236"},
+    {"group": "Agent", "name": "update_with_requests", "params": "100000 agents, grid 1024", "samples": 29, "meanUs": 10723.2, "p50Us": 10808.7, "p95Us": 14578.3, "p99Us": 24118.9, "maxUs": 24118.9, "itemsPerSecond": 9.32556e+06, "allocsPerCall": 229.69, "cpuUtilization": 8.74173, "note": "budget 256 dispatch/update"},
+    {"group": "Agent", "name": "update_steady", "params": "100000 agents, grid 1024", "samples": 15, "meanUs": 20584.3, "p50Us": 20104.3, "p95Us": 22346.3, "p99Us": 22398.8, "maxUs": 22398.8, "itemsPerSecond": 4.85807e+06, "allocsPerCall": 0.6, "cpuUtilization": 1.01195, "note": ""},
+    {"group": "Agent", "name": "update_obstacle_moving", "params": "100000 agents, grid 1024", "samples": 5, "meanUs": 180811, "p50Us": 201104, "p95Us": 236198, "p99Us": 236198, "maxUs": 236198, "itemsPerSecond": 553063, "allocsPerCall": 1238.6, "cpuUtilization": 4.42442, "note": ""},
+    {"group": "Agent", "name": "counters", "params": "100000 agents, grid 1024", "samples": 0, "meanUs": 0, "p50Us": 0, "p95Us": 0, "p99Us": 0, "maxUs": 0, "itemsPerSecond": 0, "allocsPerCall": 0, "cpuUtilization": -1, "note": "requests 101573, replans 1573, validations 145105"}
+  ]
+}

@@ -1,0 +1,44 @@
+# Navoryta 패키지 설정.
+#   find_package(Navoryta 0.1 CONFIG REQUIRED)                          # 모든 모듈
+#   find_package(Navoryta 0.1 CONFIG REQUIRED COMPONENTS Query Agent) # 모듈이 들어 있는지 확인
+#   target_link_libraries(app PRIVATE Navoryta::Navoryta)             # 또는 Navoryta::<Module>, Navoryta::CAPI
+#
+# Axiontela: C++ 모듈의 공개 헤더가 Axiontela (Base · Math · Utility · Random · Time · Task) 를 쓰므로 C++ 소비자도 Axiontela 를 찾아야 한다.
+#   순서: 이미 찾은 Axiontela → 패키지에 함께 들어 있는 사본 (<prefix>/deps/Axiontela) → CMAKE_PREFIX_PATH · Axiontela_DIR.
+#   C ABI 만 쓰면 (Navoryta::CAPI, 공유 라이브러리) Axiontela 가 필요 없다 — NAVORYTA_C_ONLY=ON 으로 찾기를 건너뛴다.
+@PACKAGE_INIT@
+
+set(Navoryta_MODULES "@NAVORYTA_PACKAGE_MODULES@")
+set(Navoryta_SHARED_CXX @NAVORYTA_BUILD_SHARED_CXX@)
+set(Navoryta_AXIONTELA_VERSION "@NAVORYTA_AXIONTELA_VERSION@")
+set(Navoryta_GIT_COMMIT "@NAVORYTA_GIT_COMMIT@")
+set(Navoryta_MSVC_STATIC_RUNTIME "@NAVORYTA_MSVC_STATIC_RUNTIME@")
+
+include(CMakeFindDependencyMacro)
+if(NOT NAVORYTA_C_ONLY)
+    find_dependency(Threads)
+    if(NOT TARGET Axiontela::Base)
+        set(_nav_bundled "${PACKAGE_PREFIX_DIR}/deps/Axiontela/lib/cmake/Axiontela")
+        if(EXISTS "${_nav_bundled}/AxiontelaConfig.cmake" AND NOT Axiontela_DIR)
+            set(Axiontela_DIR "${_nav_bundled}")
+        endif()
+        find_dependency(Axiontela ${Navoryta_AXIONTELA_VERSION} EXACT CONFIG COMPONENTS Base Math Utility Random Time Task)
+        unset(_nav_bundled)
+    endif()
+endif()
+
+include("${CMAKE_CURRENT_LIST_DIR}/NavorytaTargets.cmake")
+
+foreach(_nav_component IN LISTS Navoryta_FIND_COMPONENTS)
+    if(_nav_component IN_LIST Navoryta_MODULES)
+        set(Navoryta_${_nav_component}_FOUND TRUE)
+    else()
+        set(Navoryta_${_nav_component}_FOUND FALSE)
+        if(Navoryta_FIND_REQUIRED_${_nav_component})
+            set(Navoryta_NOT_FOUND_MESSAGE "Navoryta module '${_nav_component}' is not in this package (modules: ${Navoryta_MODULES})")
+        endif()
+    endif()
+endforeach()
+unset(_nav_component)
+
+check_required_components(Navoryta)
