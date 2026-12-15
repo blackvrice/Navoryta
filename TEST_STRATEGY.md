@@ -20,7 +20,7 @@ build.cmd ctest --preset windows-msvc-debug -R Query     # 이름
 | unit | `test_capi.c` · `test_capi.cpp` | 순수 C 컴파일 · 흐름, 버전 · `struct_size` 앞뒤 호환, Grid · 장애물 · 점 질의, Graph, 비동기(Worker 2), Agent, NULL · 잘못된 식별자 | |
 | integration | `tests/integration/test_axiontela_jobs.cpp` | Axiontela `parallelFor`로 한 Snapshot에 400개 동시 질의 = 순차 결과, 쓰기 스레드가 매 틱 장애물을 바꾸는 동안 Worker 질의 + Agent 200 | |
 | integration | `test_scenario.cpp` | 문이 열리면 분대가 통과(장애물 해제 → 재시도), 다층 건물 엘리베이터 Area 금지 · 노드 끄기 | |
-| integration | `tools/test_consumer.cmake` | 설치 → 독립 프로젝트(`examples/06_package_consumer`)가 `find_package`로 C++ · C 모두 빌드 · 실행 | CI · 수동 |
+| integration | `tools/test_consumer.cmake` | 설치 → 독립 프로젝트(`examples/06_package_consumer`)가 `find_package`로 C++ · C 모두 빌드 · 실행. `-DARCHIVE` = 압축 파일만, `-DLOCKFILE_MODE=ON` = 패키지에 든 `consumer/NavorytaDependency.cmake`로 잠금 파일(file:// · SHA-256)에서 받기 | CI · 수동 |
 | regression | `tests/regression` | 개발 중 고친 결함: 빌더 실패 후 상태, 희소 PointGrid, 실행 중 release 통계, 재탐색 중 도착 시 질의 해제, Area 비용 < 1 허용성 | |
 | deterministic | `tests/deterministic` | 150 Agent × 150 틱 + 장애물 + 동기 질의의 해시가 반복 · Worker 0/1/4에서 동일. 해시를 출력(플랫폼 간 비교용) | |
 | fuzz | `tests/fuzz/test_random_inputs.cpp` | 고정 시드 무작위 편집 · NaN · Inf · 비트 패턴 float · 큰 정수, 불변식(유한 좌표 · 경로 상태 일관 · 차단 계수 0 복귀), C ABI 무작위 인수 | 크래시 · Sanitizer 오류 없음 |

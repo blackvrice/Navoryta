@@ -100,6 +100,8 @@ jobs:
           set -- dist/*.zip dist/*.tar.gz
           a="$1"
           cmake -DBUILD_DIR=build/${{ matrix.preset }} -DCONFIG=Release -DARCHIVE="$a" -P tools/test_consumer.cmake
+          # 잠금 파일 길 — 패키지에 든 consumer/NavorytaDependency.cmake 로 file:// 에서 받아 SHA-256 확인 · 풀기 (Sandbox 같은 소비자)
+          cmake -DBUILD_DIR=build/${{ matrix.preset }} -DCONFIG=Release -DARCHIVE="$a" -DLOCKFILE_MODE=ON -P tools/test_consumer.cmake
       - uses: actions/upload-artifact@v4
         if: always()
         with:

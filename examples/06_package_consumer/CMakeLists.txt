@@ -7,7 +7,13 @@
 cmake_minimum_required(VERSION 3.28)
 project(NavorytaConsumer LANGUAGES C CXX)
 
-find_package(Navoryta 0.1 CONFIG REQUIRED COMPONENTS Core Query Agent)
+if(NAVORYTA_LOCKFILE)
+    # 잠금 파일 길 (tools/test_consumer.cmake -DLOCKFILE_MODE=ON): 패키지의 consumer/NavorytaDependency.cmake 가 받고 · 확인하고 · 푼다
+    include("${NAVORYTA_DEPENDENCY_CMAKE}")
+    navoryta_dependency(MODE PACKAGE LOCKFILE "${NAVORYTA_LOCKFILE}" COMPONENTS Core Query Agent)
+else()
+    find_package(Navoryta 0.1 CONFIG REQUIRED COMPONENTS Core Query Agent)
+endif()
 message(STATUS "Navoryta ${Navoryta_VERSION}: modules ${Navoryta_MODULES}")
 
 add_executable(consumer_cpp main.cpp)

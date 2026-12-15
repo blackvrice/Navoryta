@@ -39,6 +39,9 @@
 - Clang 새니타이저 빌드에서 순수 C 예제가 새니타이저 C++ 런타임(UBSan vptr · typeinfo → libstdc++)을 링크하지 못함 → 새니타이저 빌드에서 C++ 드라이버로 링크.
 - 결정론 시험 · 벤치마크 · fuzz 시험이 함수 인자 안에서 난수를 여러 번 뽑아, 인자 평가 순서에 따라 플랫폼마다 다른 입력을 만듦
   (CI에서 해시가 두 무리로 갈려 발견) → 난수를 먼저 순서대로 뽑고, 플랫폼 간 해시를 시험에 고정.
+- 패키지에 든 소비자 도구 `consumer/NavorytaDependency.cmake`가 압축을 푼 폴더를 `Navoryta-<판>-<플랫폼>`으로 찾아, 링크 방식이 붙은 실제 패키지
+  (`…-static`)에서 PACKAGE 모드가 실패함(Sandbox 통합에서 발견) → 폴더 이름을 압축 파일 이름에서 얻음. 회귀 시험:
+  `tools/test_consumer.cmake -DLOCKFILE_MODE=ON`(CI 패키지 작업마다).
 - `GraphBuilder::build` 실패 시 빌더가 비워짐, `PointGrid` 최근접 탐색이 먼 점을 놓침, 실행 중 질의 `release` 후 통계가 틀어짐.
 
 ### 성능

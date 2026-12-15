@@ -1,6 +1,8 @@
 # 설치 → 독립 소비자 프로젝트 (examples/06_package_consumer) configure · build · ctest.
 #   cmake -DBUILD_DIR=build/windows-msvc -DCONFIG=Release [-DPREFIX=<설치 경로>] [-DGENERATOR=Ninja] -P tools/test_consumer.cmake
 #   -DARCHIVE=dist/Navoryta-….zip|.tar.gz : 설치 대신 배포 압축 파일을 풀어 그것만으로 소비 (Axiontela 는 패키지의 deps/)
+#   -DARCHIVE=… -DLOCKFILE_MODE=ON : 소비자가 패키지에 든 consumer/NavorytaDependency.cmake 로 잠금 파일 (file:// URL · SHA-256)
+#                                    을 읽어 빈 캐시에 받고 · 확인하고 · 풀어 find_package (Sandbox 같은 소비자의 길)
 # 소비자는 Navoryta 소스 트리를 보지 않는다 (CMAKE_PREFIX_PATH 에 설치 경로와 Axiontela 만).
 cmake_minimum_required(VERSION 3.28)
 if(NOT BUILD_DIR)
@@ -43,7 +45,33 @@ if(GENERATOR)
     set(_gen "${GENERATOR}")
 endif()
 set(_args -S "${_root}/examples/06_package_consumer" -B "${_cbuild}" -G "${_gen}" "-DCMAKE_PREFIX_PATH=${PREFIX}")
-if(_ax AND NOT EXISTS "${PREFIX}/deps/Axiontela")
+if(ARCHIVE AND LOCKFILE_MODE)
+    # 잠금 파일: 저장소의 Axiontela 항목 + 이 압축 파일 (file:// URL · SHA-256). 플랫폼 = 압축 파일 이름의 <판> 뒤 · 링크 방식 앞
+    get_filename_component(_an "${ARCHIVE}" NAME)
+    string(REGEX REPLACE "(\\.zip|\\.tar\\.gz)$" "" _stem "${_an}")
+    string(REGEX REPLACE "^Navoryta-[0-9]+\\.[0-9]+\\.[0-9]+-(.+)-(static|shared)$" "\\1" _platform "${_stem}")
+    string(REGEX MATCH "^Navoryta-([0-9]+\\.[0-9]+\\.[0-9]+)-" _m "${_stem}")
+    set(_version "${CMAKE_MATCH_1}")
+    file(SHA256 "${ARCHIVE}" _sha)
+    file(READ "${_root}/axiontela.lock.json" _axlock)
+    string(JSON _axentry GET "${_axlock}" sdks Axiontela)
+    file(TO_CMAKE_PATH "${ARCHIVE}" _apath)
+    if(_apath MATCHES "^/")
+        set(_url "file://${_apath}")
+    else()
+        set(_url "file:///${_apath}")
+    endif()
+    set(_lock "{\"format\": 1, \"sdks\": {\"Axiontela\": ${_axentry}, \"Navoryta\": {\"version\": \"${_version}\", \"packages\": {\"${_platform}\": {\"url\": \"${_url}\", \"sha256\": \"${_sha}\"}}}}}")
+    set(_lockfile "${BUILD_DIR}/consumer-lock/navoryta.lock.json")
+    set(_cache "${BUILD_DIR}/consumer-lock/cache")
+    file(REMOVE_RECURSE "${BUILD_DIR}/consumer-lock")
+    file(WRITE "${_lockfile}" "${_lock}")
+    # 도구는 패키지에 든 사본을 쓴다 — 배포물 그대로를 시험한다
+    set(_args -S "${_root}/examples/06_package_consumer" -B "${_cbuild}" -G "${_gen}"
+        "-DNAVORYTA_LOCKFILE=${_lockfile}" "-DNAVORYTA_CACHE_DIR=${_cache}"
+        "-DNAVORYTA_DEPENDENCY_CMAKE=${PREFIX}/lib/cmake/Navoryta/consumer/NavorytaDependency.cmake")
+    message(STATUS "lock-file consumer: platform ${_platform}, ${_url}")
+elseif(_ax AND NOT EXISTS "${PREFIX}/deps/Axiontela")
     list(APPEND _args "-DAxiontela_DIR=${_ax}")
 endif()
 if(NOT _gen MATCHES "Visual Studio|Xcode|Multi-Config")

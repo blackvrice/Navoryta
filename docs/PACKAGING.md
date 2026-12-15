@@ -31,6 +31,8 @@ checksums.sha256                     파일별 SHA-256
 build.cmd --preset windows-msvc
 cmake -DBUILD_DIR=build/windows-msvc -DPLATFORM=windows-x64-msvc -P tools/package.cmake      # dist/ 에 생성
 cmake -DBUILD_DIR=build/windows-msvc -DCONFIG=Release -P tools/test_consumer.cmake            # 설치본 소비 검증
+cmake -DBUILD_DIR=build/windows-msvc -DCONFIG=Release -DARCHIVE=dist/Navoryta-0.1.0-windows-x64-msvc-static.zip -P tools/test_consumer.cmake                    # 압축 파일만
+cmake -DBUILD_DIR=build/windows-msvc -DCONFIG=Release -DARCHIVE=dist/Navoryta-0.1.0-windows-x64-msvc-static.zip -DLOCKFILE_MODE=ON -P tools/test_consumer.cmake # 잠금 파일 · 소비자 도구
 ```
 
 `tools/package.cmake`는 Debug · Release를 빌드 · 설치하고 Axiontela 패키지를 `deps/`로 복사한 뒤 SBOM · 체크섬 · 압축을 만듭니다.
