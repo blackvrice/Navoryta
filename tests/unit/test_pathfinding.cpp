@@ -2,6 +2,7 @@
 
 #include <atomic>
 #include <cmath>
+#include <utility>
 #include <vector>
 
 #include <axiontela/random/CounterRng.hpp>
@@ -112,6 +113,50 @@ TEST_CASE("Corner cutting rules on a diagonal gap") {
     CHECK(o.cost == doctest::Approx(kSqrt2));
     GridSearchDomain strict2(g, f, 3, true, false, HeuristicKind::Auto);
     CHECK(searchPath(strict2, 0, 3, 1.f, false, {}, threadScratch(), nodes).cost == doctest::Approx(2.f));
+}
+
+// 사용자 정의 도메인: 고정 인접 목록, 휴리스틱은 표 (이웃 순서가 넣는 순서를 정한다)
+struct ListDomain {
+    std::vector<std::vector<std::pair<NodeId, f32>>> adj;
+    std::vector<f32> h;
+    [[nodiscard]] u32 nodeCount() const { return static_cast<u32>(adj.size()); }
+    [[nodiscard]] f32 heuristic(NodeId n) const { return h.empty() ? 0.f : h[n]; }
+    template <class Fn>
+    void forEachNeighbor(NodeId n, Fn&& fn) const {
+        for (const auto& [m, c] : adj[n]) {
+            fn(m, c);
+        }
+    }
+};
+
+TEST_CASE("TieBreak: node index versus insertion order on equal-cost routes") {
+    // 0 → 2 → 3 과 0 → 1 → 3 이 같은 비용. 0 의 이웃은 2, 1 순서로 넣는다.
+    ListDomain d;
+    d.adj = {{{2, 1.f}, {1, 1.f}}, {{3, 1.f}}, {{3, 1.f}}, {}};
+    std::vector<NodeId> nodes;
+    const auto byIndex = searchPath(d, 0, 3, 1.f, false, {}, threadScratch(), nodes);
+    REQUIRE(byIndex.status == PathStatus::Success);
+    CHECK(nodes == std::vector<NodeId>{0, 1, 3}); // 번호가 작은 1 을 먼저 확장
+    const auto byInsertion =
+        searchPath(d, 0, 3, 1.f, false, {}, threadScratch(), nodes, TieBreak::InsertionOrder);
+    REQUIRE(byInsertion.status == PathStatus::Success);
+    CHECK(nodes == std::vector<NodeId>{0, 2, 3}); // 먼저 넣은 2 를 먼저 확장
+    CHECK(byIndex.cost == byInsertion.cost);
+}
+
+TEST_CASE("TieBreak: partial path candidate on equal h and g") {
+    // 목표 3 에 닿을 수 없다. 2 와 1 이 h · g 모두 같다 — 넣는 순서는 2, 1.
+    ListDomain d;
+    d.adj = {{{2, 1.f}, {1, 1.f}}, {}, {}, {}};
+    d.h = {2.f, 1.f, 1.f, 0.f};
+    std::vector<NodeId> nodes;
+    const auto byIndex = searchPath(d, 0, 3, 1.f, true, {}, threadScratch(), nodes);
+    CHECK(byIndex.status == PathStatus::Partial);
+    CHECK(byIndex.reached == 1);
+    const auto byInsertion =
+        searchPath(d, 0, 3, 1.f, true, {}, threadScratch(), nodes, TieBreak::InsertionOrder);
+    CHECK(byInsertion.status == PathStatus::Partial);
+    CHECK(byInsertion.reached == 2); // 먼저 확장한 쪽을 유지
 }
 
 TEST_CASE("Partial path ends at the closest reachable node and limits stop the search") {

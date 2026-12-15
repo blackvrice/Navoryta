@@ -19,7 +19,9 @@
 | C1 | GitHub Actions run 49294362176 (첫 푸시) | 행렬 전체 | 통과: lint · fuzz(120 s) · linux-gcc-shared · windows-msvc-shared · linux-gcc-arm64 · windows-msvc-arm64 · linux-clang-tsan. linux-gcc · windows-msvc · macos-clang(arm64)은 빌드 · Debug/Release 시험 · 패키지 · 설치본 소비자까지 통과하고 새로 넣은 '압축 파일만' 단계의 셸 오류(`ls` 없는 패턴)로 실패. linux-clang-asan 링크 실패 · windows-msvc-asan `detect_leaks` 미지원으로 실패(둘 다 시험 설정). macos-clang-x64는 폐지된 `macos-13` 러너라 시작 안 됨. 수정은 다음 커밋 |
 | C2 | GitHub Actions run 49526208358 (커밋 3b08232, C1 수정 후) | 행렬 전체 | **모든 작업 통과**: lint · fuzz · 공유(Windows · Linux) · 새니타이저 3종(linux-clang-asan · linux-clang-tsan · windows-msvc-asan) · 빌드 6종(Windows x64 · ARM64, Linux x64 · ARM64, macOS arm64 · x64 — 패키지가 있는 3종은 패키지 · 설치본 · 압축 파일만 소비자까지). release는 태그가 아니라 건너뜀 |
 | X1 | W2 · L1 비교 | `Determinism` 시험 해시 · 벤치마크 500 Agent 해시 | Windows MSVC = Linux GCC (`cf36049233bfa353`, `ef7b85af58d89343`). **C2에서 이 일치가 우연임을 확인** — X2 |
-| X2 | C2의 `determinism-*.txt` 6개 비교 → 원인 수정 → W2 재실행 | 시험 해시 | C2에서 두 무리로 갈림: {Windows x64 · ARM64 MSVC, Linux x64 GCC} = `cf36049233bfa353`, {Linux ARM64 GCC, macOS arm64 · x64 Apple Clang} = `787c529f21b8c5e5`. 원인은 SDK가 아니라 **시험 입력**: 한 함수 호출의 인자 안에서 난수를 여러 번 뽑아, 인자 평가 순서(MSVC · x64 GCC 오른쪽→왼쪽, Clang · ARM64 GCC 왼쪽→오른쪽)에 따라 다른 지도가 만들어짐. 난수를 먼저 순서대로 뽑도록 고친 뒤 Windows x64 MSVC Debug · Release가 `787c529f21b8c5e5` — 이전에 왼쪽→오른쪽 무리가 낸 값과 같음. 이 값을 시험에 고정(`cross-platform pinned hash`). 6개 플랫폼 전체의 고정값 통과는 다음 CI 실행으로 확인 |
+| X2 | C2의 `determinism-*.txt` 6개 비교 → 원인 수정 → W2 재실행 | 시험 해시 | C2에서 두 무리로 갈림: {Windows x64 · ARM64 MSVC, Linux x64 GCC} = `cf36049233bfa353`, {Linux ARM64 GCC, macOS arm64 · x64 Apple Clang} = `787c529f21b8c5e5`. 원인은 SDK가 아니라 **시험 입력**: 한 함수 호출의 인자 안에서 난수를 여러 번 뽑아, 인자 평가 순서(MSVC · x64 GCC 오른쪽→왼쪽, Clang · ARM64 GCC 왼쪽→오른쪽)에 따라 다른 지도가 만들어짐. 난수를 먼저 순서대로 뽑도록 고친 뒤 Windows x64 MSVC Debug · Release가 `787c529f21b8c5e5` — 이전에 왼쪽→오른쪽 무리가 낸 값과 같음. 이 값을 시험에 고정(`cross-platform pinned hash`) |
+| W6 | Windows x64 MSVC 19.44, Release | `TieBreak` 추가 뒤: 같은 프로세스 A/B(옛 · 새 `searchPath`를 번갈아, 256² · 1024² 벽 20 %, 3회) · Sandbox 옛 `findPath` ↔ Navoryta 기반 `findPath` 비교 하네스(무작위 지도 15만 2천 질의) | 기본 모드 p50 비율 0.96 ‥ 1.02(잡음 범위 — 힙 항목 12 바이트 유지, 모드는 컴파일 시점 분기). 비교 하네스 불일치 0 |
+| C3 | GitHub Actions run 49541899664 (커밋 fcdda04) | 행렬 전체 | 모든 작업 통과 — 고정값 `787c529f21b8c5e5`가 6개 플랫폼(Windows x64 · ARM64 MSVC, Linux x64 · ARM64 GCC 14, macOS arm64 · x64 Apple Clang) Debug · Release에서 모두 통과. macos-clang은 첫 시도에서 러너를 못 받아 취소(GitHub 용량) → 그 작업만 다시 실행해 통과 |
 
 ## 1. 0.1.0 필수 범위
 
@@ -41,13 +43,14 @@
 | 비동기 Path Query (우선순위 · 취소 · 예산 · JobSystem) | VERIFIED | `test_scheduler` · `AxiontelaJobs` |
 | Navigation Agent 기반 API | VERIFIED | `test_agent` · `Scenario` · Stress 10 000 Agent |
 | 결정론 모드 (같은 기계, Worker 수 무관) | VERIFIED | `Determinism` 시험 (W1 · W2), 벤치마크 해시 일치 (W3) |
-| 결정론 — 플랫폼 간 결과 일치 | TESTED | X2: 같은 입력이면 C2의 6개 플랫폼 중 왼쪽→오른쪽 3종과 수정 후 Windows x64가 같은 해시. 고정값 시험이 6개 플랫폼 모두에서 통과하면 VERIFIED |
+| 결정론 — 플랫폼 간 결과 일치 | VERIFIED | C3 — 고정 해시가 CI 6개 플랫폼 Debug · Release에서 같음. 그 밖의 컴파일러 · 플랫폼은 미확인 |
 | C ABI + 순수 C 시험 | VERIFIED | `test_capi.c` · `test_capi.cpp` · 예제 05 |
 | Axiontela 연동 (패키지 · JobSystem · Random · Hash) | VERIFIED | W1 · W2 (PACKAGE 모드, SHA-256 확인) |
 | Unit · Integration · Regression · Fuzz(고정 시드) · Stress 시험 | VERIFIED | W1 · W2 |
 | libFuzzer 대상 | VERIFIED | C1 — Clang 19 ASan + libFuzzer 120초, 충돌 · 새니타이저 오류 없음 |
 | Benchmark 실제 실행 | VERIFIED | W3 (Windows x64만) |
 | 측정 기반 최적화 1건 (Agent 변경 구간 검증) | VERIFIED | 전후 측정 [docs/PERFORMANCE.md §4](docs/PERFORMANCE.md) |
+| `searchPath` `TieBreak` (NodeIndex · InsertionOrder) | TESTED | W6 — 단위 시험(두 모드가 다른 경로 · 부분 후보), Debug · Release 22/22. Sandbox 옛 A*와 같은 결과(W6). CI 미실행 |
 | GitHub Actions 워크플로 | VERIFIED | C2 — 모든 작업 통과 (release 작업은 태그 때만 실행 — 미실행) |
 | 바이너리 패키지 생성 | VERIFIED | Windows x64 (W5 · zip) · Linux x64 GNU (L4 · tar.gz). 내부 소스 없음, 파일별 · 압축 체크섬 `sha256sum -c` 통과 |
 | `find_package` 외부 소비 프로젝트 | VERIFIED | 압축 파일만으로: W5 (Windows) · L4 (Linux) |
@@ -73,9 +76,8 @@
 
 ## 3. 남은 작업 (0.1.0 출시 전)
 
-1. 결정론 고정값(X2)이 CI 6개 플랫폼 모두에서 통과하는지 확인 → 플랫폼 간 결정론 VERIFIED.
-2. Windows x64 Clang 프리셋 · CI 작업 추가.
-3. Axiontela 정적 패키지를 PIC로 다시 내도록 Axiontela 쪽에 요청 → Linux 패키지의 공유 C ABI 복구.
-4. 태그 `v0.1.0` → Release 초안 검토 후 게시.
+1. Windows x64 Clang 프리셋 · CI 작업 추가.
+2. Axiontela 정적 패키지를 PIC로 다시 내도록 Axiontela 쪽에 요청 → Linux 패키지의 공유 C ABI 복구.
+3. 태그 `v0.1.0` → Release 초안 검토 후 게시.
 
 이후 계획: [ROADMAP.md](ROADMAP.md).

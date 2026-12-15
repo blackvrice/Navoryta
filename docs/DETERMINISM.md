@@ -6,7 +6,7 @@
 
 | 대상 | 조건 | 근거 |
 |---|---|---|
-| 동기 경로 질의 결과 (`points` · `nodes` · `cost`의 비트) | 항상 | 탐색 Tie Breaking `(f, h, node)` 전순서, 스레드별 Scratch |
+| 동기 경로 질의 결과 (`points` · `nodes` · `cost`의 비트) | 항상 | 탐색 Tie Breaking `(f, h, 동점 키)` 전순서 (`TieBreak`), 스레드별 Scratch |
 | 무작위 점 질의 | 같은 `seed` | `axiontela::random::CounterRng` |
 | 비동기 결과의 공개 시점 · 내용 | `SchedulingMode::Deterministic` | 아래 |
 | Agent 위치 · 상태 | Deterministic 스케줄러 + 고정 `dt` | Agent 순회 순서 = 밀집 배열 순서(추가 · 삭제 연산 순서로만 결정) |
@@ -31,7 +31,7 @@
 |---|---|---|
 | 같은 플랫폼 · 반복 실행 동일 | VERIFIED (Windows x64 MSVC Debug · Release) | `tests/deterministic` |
 | Worker 0 · 1 · 4 동일 | VERIFIED (같은 플랫폼) | `tests/deterministic`, `tests/unit/test_scheduler.cpp` |
-| CI 6개 플랫폼 (Windows x64 · ARM64 MSVC, Linux x64 · ARM64 GCC 14, macOS arm64 · x64 Apple Clang) | **시험 결함 수정 후 재확인 중** — 아래 참고. 고정값 `787c529f21b8c5e5`를 `tests/deterministic`이 검사 | `tests/deterministic` (`cross-platform pinned hash`) |
+| CI 6개 플랫폼 (Windows x64 · ARM64 MSVC, Linux x64 · ARM64 GCC 14, macOS arm64 · x64 Apple Clang) | **일치 확인** (Debug · Release, CI run 49541899664) — 고정값 `787c529f21b8c5e5`를 `tests/deterministic`이 검사 | `tests/deterministic` (`cross-platform pinned hash`) |
 | Windows x64 MSVC Debug ↔ Release | 일치 (고정값 통과) | 같은 시험 |
 
 첫 CI 실행에서 해시가 두 무리로 갈렸습니다. 원인은 SDK가 아니라 시험이 한 함수 호출의 인자 안에서 난수를 여러 번 뽑은 것입니다.

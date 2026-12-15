@@ -11,7 +11,8 @@
 | Weighted A* | 비용 ≤ w × 최적 | 큰 열린 지도, 지연이 중요할 때 | `heuristicWeight ≥ 1` |
 | Dijkstra | 예 | 휴리스틱을 쓸 수 없는 그래프(텔레포트 · 0 길이 간선), 기준 결과 | `heuristic = Zero`와 같음 |
 
-공통 구현 `searchPath<Domain>()`: 이진 힙(지연 삭제), 세대 번호로 초기화를 생략하는 스레드별 Scratch, 열린 집합 순서 `(f, h, node)`.
+공통 구현 `searchPath<Domain>()`: 이진 힙(지연 삭제), 세대 번호로 초기화를 생략하는 스레드별 Scratch, 열린 집합 순서 `(f, h, 동점 키)` — 동점 키는 `TieBreak::NodeIndex`(기본, 노드 번호) 또는 `TieBreak::InsertionOrder`(넣은 순서 —
+기존 엔진의 A* 결과를 그대로 재현할 때, 부분 경로 후보도 먼저 확장한 쪽 유지). 모드는 컴파일 시점에 갈라져 기본 경로에 비용이 없습니다.
 한 노드는 닫힌 뒤 다시 열지 않습니다 — 일관(consistent) 휴리스틱에서만 최적이며, 아래 허용 휴리스틱은 모두 일관입니다.
 
 ## 휴리스틱

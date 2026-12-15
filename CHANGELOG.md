@@ -21,6 +21,8 @@
   Throughput · Deterministic 모드.
 - Agent: `AgentSystem` — 10개 상태, 경로 요청 · 추종(Arrive · 가감속 · 회전 제한), 변경 구간 검증 기반 선택적 재탐색,
   주기 재탐색, 부분 경로 재시도.
+- `searchPath`의 `TieBreak` 선택(기본 `NodeIndex`, `InsertionOrder` = 열린 집합에 넣은 순서 · 부분 경로 후보는 먼저 확장한 쪽) —
+  기존 엔진 A*의 결과를 그대로 재현하는 사용자 정의 도메인용. 기본 모드의 힙 항목 · 속도는 그대로(같은 프로세스 A/B 측정).
 - C ABI `navoryta_c`(`navoryta_*`) 와 순수 C 시험.
 - CMake 모듈별 타깃 · 설치 · `find_package(Navoryta)` · 패키지 스크립트(SBOM · 체크섬) · 소비자 검증 프로젝트.
 - 시험(unit · integration · regression · deterministic · fuzz · stress · static), 예제 5개, 벤치마크.

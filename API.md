@@ -25,7 +25,7 @@ C ABI는 `include/navoryta/capi/navoryta.h` 하나입니다. 설계 배경은 [A
 | Core `spatial/PointGrid.hpp` | 정적 점 균일 격자 색인: `nearest`(술어 포함) · `forEachInRadius` · `forEachInAabb` |
 | Graph `graph/Graph.hpp` | `GraphBuilder`(addNode · addEdge(비용 < 0 → 거리, 양/단방향, Area) · build), 불변 CSR `Graph` |
 | Grid `grid/GridMap.hpp` | `GridDesc`, `CellCoord`, `GridMap`(64×64 청크, 셀 비용 u8(0 = 막힘) · Area · 장애물 차단 수) |
-| Pathfinding `pathfinding/*.hpp` | `Algorithm`(AStar · WeightedAStar · Dijkstra), `searchPath<Domain>()`, `GridSearchDomain`, `GraphSearchDomain`, `gridLineOfSight`, `gridRaycast`, `CustomHeuristic` |
+| Pathfinding `pathfinding/*.hpp` | `Algorithm`(AStar · WeightedAStar · Dijkstra), `searchPath<Domain>()`(`TieBreak` — 노드 번호 · 넣은 순서), `GridSearchDomain`, `GraphSearchDomain`, `gridLineOfSight`, `gridRaycast`, `CustomHeuristic` |
 | Obstacle `obstacle/Obstacle.hpp` | `ObstacleShape`(Circle · Sphere · Box), `ObstacleDesc`, 겹침 함수 |
 | World `world/NavWorld.hpp` | `NavWorld`, `WorldSnapshot`, `LayerSnapshot`, `WorldDesc`, `WorldStats` |
 | Query `query/NavQuery.hpp` | `NavQuery`, `PathRequest`, `PathQueryOptions`, `PathResult`, `NearestPoint`, `PathValidation`, `RaycastResult` |
