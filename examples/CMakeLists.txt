@@ -29,6 +29,10 @@ navoryta_add_example(agents 04_agents.cpp MODULES Agent)
 if(TARGET NavorytaCAPI)
     enable_language(C)
     navoryta_add_example(c_abi 05_c_abi.c MODULES CAPI)
+    if(TARGET navoryta_example_c_abi AND (NAVORYTA_ENABLE_SANITIZERS OR NAVORYTA_ENABLE_TSAN) AND NOT MSVC)
+        # 새니타이저 런타임의 C++ 부분 (UBSan vptr · typeinfo) 이 libstdc++ 를 요구한다 — C++ 드라이버로 링크
+        set_target_properties(navoryta_example_c_abi PROPERTIES LINKER_LANGUAGE CXX)
+    endif()
 endif()
 # 06. Binary Package Consumer — 설치된 패키지만 쓰는 독립 프로젝트 (examples/06_package_consumer).
 #     이 빌드에 포함하지 않는다: cmake -P tools/test_consumer.cmake 가 설치 → 별도 configure · build · 실행한다.

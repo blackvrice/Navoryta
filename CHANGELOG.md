@@ -34,7 +34,7 @@
 - Linux에서 Axiontela 정적 패키지(PIC 아님) 때문에 `libnavoryta_c.so` 링크 실패 → 구성 단계 링크 시험으로 감지해 C ABI를 정적으로 만들고 경고.
 - GCC 14 `-Werror=mismatched-new-delete` 오탐으로 벤치마크 빌드 실패(할당 계수용 전역 new/delete 교체).
 - Windows에서 만든 패키지의 `checksums.sha256` · `.sha256`이 CRLF여서 `sha256sum -c`가 실패함(`tools/package.cmake`).
-- Clang 새니타이저 빌드에서 C 실행 파일이 UBSan C++ 런타임을 링크하지 않아 C ABI 예제 링크 실패(`-fsanitize-link-c++-runtime`).
+- Clang 새니타이저 빌드에서 순수 C 예제가 새니타이저 C++ 런타임(UBSan vptr · typeinfo → libstdc++)을 링크하지 못함 → 새니타이저 빌드에서 C++ 드라이버로 링크.
 - `GraphBuilder::build` 실패 시 빌더가 비워짐, `PointGrid` 최근접 탐색이 먼 점을 놓침, 실행 중 질의 `release` 후 통계가 틀어짐.
 
 ### 성능

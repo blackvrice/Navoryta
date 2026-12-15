@@ -16,6 +16,7 @@
 | L2 | Docker, Clang 19 ASan + UBSan (+LSan), Axiontela SOURCE (PIC) | 빌드 + ctest | **미완료** — 실행에서 시험 설정 결함 2건(Clang 18의 `std::expected` 미지원, C 실행 파일의 UBSan C++ 런타임 누락)을 찾아 고쳤으나, 고친 뒤 재실행은 Docker Desktop VM 정지(I/O 정지 · 컨테이너가 kill에 응답하지 않음)로 끝나지 못함 |
 | L3 | Docker, Clang 19 TSan | 빌드 + ctest | **미완료** — 빌드는 됨. 기본 seccomp가 `personality(ADDR_NO_RANDOMIZE)`를 막아 TSan 런타임이 시작 시 중단(환경). `seccomp=unconfined` 재실행은 위 Docker 정지로 끝나지 못함 |
 | L4 | Docker, GCC 14 (L1 결함 수정 후) | Release 23 · Debug 22 시험, 패키지(gzip 확인) → 설치본 · **압축 파일만으로** 소비자 빌드 | 모두 통과. C ABI는 `libnavoryta_c_static.a`(경고와 함께 자동 전환) |
+| C1 | GitHub Actions run 49294362176 (첫 푸시) | 행렬 전체 | 통과: lint · fuzz(120 s) · linux-gcc-shared · windows-msvc-shared · linux-gcc-arm64 · windows-msvc-arm64 · linux-clang-tsan. linux-gcc · windows-msvc · macos-clang(arm64)은 빌드 · Debug/Release 시험 · 패키지 · 설치본 소비자까지 통과하고 새로 넣은 '압축 파일만' 단계의 셸 오류(`ls` 없는 패턴)로 실패. linux-clang-asan 링크 실패 · windows-msvc-asan `detect_leaks` 미지원으로 실패(둘 다 시험 설정). macos-clang-x64는 폐지된 `macos-13` 러너라 시작 안 됨. 수정은 다음 커밋 |
 | X1 | W2 · L1 비교 | `Determinism` 시험 해시 · 벤치마크 500 Agent 해시 | Windows MSVC = Linux GCC (`cf36049233bfa353`, `ef7b85af58d89343`) |
 
 ## 1. 0.1.0 필수 범위
@@ -42,15 +43,15 @@
 | C ABI + 순수 C 시험 | VERIFIED | `test_capi.c` · `test_capi.cpp` · 예제 05 |
 | Axiontela 연동 (패키지 · JobSystem · Random · Hash) | VERIFIED | W1 · W2 (PACKAGE 모드, SHA-256 확인) |
 | Unit · Integration · Regression · Fuzz(고정 시드) · Stress 시험 | VERIFIED | W1 · W2 |
-| libFuzzer 대상 | IMPLEMENTED | `fuzz_world.cpp` — 아직 빌드되지 않음(L2 미완료). CI `fuzz` 작업이 첫 빌드 · 실행 |
+| libFuzzer 대상 | VERIFIED | C1 — Clang 19 ASan + libFuzzer 120초, 충돌 · 새니타이저 오류 없음 |
 | Benchmark 실제 실행 | VERIFIED | W3 (Windows x64만) |
 | 측정 기반 최적화 1건 (Agent 변경 구간 검증) | VERIFIED | 전후 측정 [docs/PERFORMANCE.md §4](docs/PERFORMANCE.md) |
-| GitHub Actions 워크플로 | IMPLEMENTED | `.github/workflows/ci.yml` — 저장소가 아직 없어 실행되지 않음 |
+| GitHub Actions 워크플로 | TESTED | C1에서 실행. 워크플로 결함 3건 수정 후 재실행 필요 |
 | 바이너리 패키지 생성 | VERIFIED | Windows x64 (W5 · zip) · Linux x64 GNU (L4 · tar.gz). 내부 소스 없음, 파일별 · 압축 체크섬 `sha256sum -c` 통과 |
 | `find_package` 외부 소비 프로젝트 | VERIFIED | 압축 파일만으로: W5 (Windows) · L4 (Linux) |
 | README · API 문서 · 전체 문서 | VERIFIED | 문서 목록: [README.md](README.md#문서) |
 | Nova FFI | BLOCKED | Nova `foreign` 미구현 — 요구 사항 문서만 ([bindings/nova/README.md](bindings/nova/README.md)) |
-| GitHub Release 배포 | BLOCKED | 저장소 `blackvrice/Navoryta` 생성 · 푸시 · 태그는 소유자 확인 후 |
+| GitHub Release 배포 | TODO | 저장소 공개됨. 전 행렬 통과 후 태그 `v0.1.0` (소유자 확인) |
 
 ## 2. 플랫폼
 
@@ -58,13 +59,15 @@
 |---|---|---|
 | Windows x64 MSVC Debug · Release | VERIFIED | W1 · W2 |
 | Windows x64 MSVC ASan | VERIFIED | W4 |
-| Windows x64 MSVC 공유 라이브러리(`NAVORYTA_BUILD_SHARED`) | TODO | CI `shared` 작업 |
+| Windows x64 MSVC 공유 라이브러리(`NAVORYTA_BUILD_SHARED`) | VERIFIED | C1 |
 | Windows x64 Clang | TODO | 프리셋 없음 — CI에 추가 필요 |
-| Windows ARM64 MSVC | TODO | CI `windows-11-arm` (실행 전) |
+| Windows ARM64 MSVC | VERIFIED | C1 (빌드 · Debug/Release 시험, Axiontela SOURCE) |
 | Linux x64 GCC 14 | VERIFIED | L1 (C ABI는 정적 — DEPENDENCIES.md "알려진 Axiontela 문제") |
-| Linux x64 Clang ASan/UBSan · TSan | TODO | L2 · L3 미완료 — CI `sanitizers` 작업(ASLR 조정 포함) 또는 Docker 재시작 후 `scripts/linux-verify.sh asan\|tsan` |
-| Linux ARM64 GCC | TODO | CI `ubuntu-24.04-arm` (실행 전) |
-| macOS arm64 · x64 Apple Clang | TODO | 이 기계에서 실행 불가, CI 실행 전 |
+| Linux x64 Clang TSan | VERIFIED | C1 |
+| Linux x64 Clang ASan/UBSan | TODO | C1에서 C 예제 링크 실패 → 수정 후 CI 재실행 필요 |
+| Linux ARM64 GCC | VERIFIED | C1 (빌드 · Debug/Release 시험, Axiontela SOURCE) |
+| macOS arm64 Apple Clang | VERIFIED | C1 (빌드 · Debug/Release 시험 · 패키지 · 설치본 소비자) |
+| macOS x64 Apple Clang | TODO | 러너 라벨을 `macos-15-intel`로 고친 뒤 실행 필요 |
 
 ## 3. 남은 작업 (0.1.0 출시 전)
 

@@ -67,10 +67,6 @@ if(NAVORYTA_ENABLE_SANITIZERS)
     else()
         add_compile_options(-fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=all)
         add_link_options(-fsanitize=address,undefined)
-        # C 실행 파일 (예제 05 · C ABI 시험) 이 C++ 공유 라이브러리를 링크할 때 UBSan 의 C++ 런타임 (vptr 검사) 이 필요하다
-        if(CMAKE_CXX_COMPILER_ID MATCHES "Clang") # C 는 아직 켜지지 않았을 수 있다 — 같은 Clang 을 가정
-            add_link_options($<$<LINK_LANGUAGE:C>:-fsanitize-link-c++-runtime>)
-        endif()
     endif()
 endif()
 if(NAVORYTA_ENABLE_TSAN)

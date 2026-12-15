@@ -40,7 +40,7 @@ jobs:
           # Axiontela 패키지가 없는 조합 — SOURCE 모드 (고정 태그), 빌드 · 시험만
           - { os: windows-11-arm,   preset: windows-msvc-arm64, platform: windows-arm64-msvc,     axsource: true }
           - { os: ubuntu-24.04-arm, preset: linux-gcc-arm64,    platform: linux-arm64-gnu,        axsource: true, cc: gcc-14, cxx: g++-14 }
-          - { os: macos-13,         preset: macos-clang-x64,    platform: macos-x64-appleclang,   axsource: true }
+          - { os: macos-15-intel,   preset: macos-clang-x64,    platform: macos-x64-appleclang,   axsource: true }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     steps:
@@ -96,7 +96,9 @@ jobs:
         if: matrix.package
         shell: bash
         run: |
-          a=$(ls dist/*.zip dist/*.tar.gz 2>/dev/null | head -1)
+          shopt -s nullglob # 플랫폼마다 zip 또는 tar.gz 하나만 있다 (ls 는 없는 패턴에서 실패)
+          set -- dist/*.zip dist/*.tar.gz
+          a="$1"
           cmake -DBUILD_DIR=build/${{ matrix.preset }} -DCONFIG=Release -DARCHIVE="$a" -P tools/test_consumer.cmake
       - uses: actions/upload-artifact@v4
         if: always()
@@ -179,7 +181,7 @@ jobs:
       - run: cmake --build build/${{ matrix.preset }} --config Debug
       - name: Test
         env:
-          ASAN_OPTIONS: detect_leaks=1:abort_on_error=1
+          ASAN_OPTIONS: ${{ runner.os == 'Linux' && 'detect_leaks=1:abort_on_error=1' || 'abort_on_error=1' }} # LeakSanitizer 는 Linux 만
           UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=1
           TSAN_OPTIONS: halt_on_error=1
         run: ctest --test-dir build/${{ matrix.preset }} -C Debug --output-on-failure
