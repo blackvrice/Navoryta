@@ -17,7 +17,9 @@
 | L3 | Docker, Clang 19 TSan | 빌드 + ctest | **미완료** — 빌드는 됨. 기본 seccomp가 `personality(ADDR_NO_RANDOMIZE)`를 막아 TSan 런타임이 시작 시 중단(환경). `seccomp=unconfined` 재실행은 위 Docker 정지로 끝나지 못함 |
 | L4 | Docker, GCC 14 (L1 결함 수정 후) | Release 23 · Debug 22 시험, 패키지(gzip 확인) → 설치본 · **압축 파일만으로** 소비자 빌드 | 모두 통과. C ABI는 `libnavoryta_c_static.a`(경고와 함께 자동 전환) |
 | C1 | GitHub Actions run 49294362176 (첫 푸시) | 행렬 전체 | 통과: lint · fuzz(120 s) · linux-gcc-shared · windows-msvc-shared · linux-gcc-arm64 · windows-msvc-arm64 · linux-clang-tsan. linux-gcc · windows-msvc · macos-clang(arm64)은 빌드 · Debug/Release 시험 · 패키지 · 설치본 소비자까지 통과하고 새로 넣은 '압축 파일만' 단계의 셸 오류(`ls` 없는 패턴)로 실패. linux-clang-asan 링크 실패 · windows-msvc-asan `detect_leaks` 미지원으로 실패(둘 다 시험 설정). macos-clang-x64는 폐지된 `macos-13` 러너라 시작 안 됨. 수정은 다음 커밋 |
-| X1 | W2 · L1 비교 | `Determinism` 시험 해시 · 벤치마크 500 Agent 해시 | Windows MSVC = Linux GCC (`cf36049233bfa353`, `ef7b85af58d89343`) |
+| C2 | GitHub Actions run 49526208358 (커밋 3b08232, C1 수정 후) | 행렬 전체 | **모든 작업 통과**: lint · fuzz · 공유(Windows · Linux) · 새니타이저 3종(linux-clang-asan · linux-clang-tsan · windows-msvc-asan) · 빌드 6종(Windows x64 · ARM64, Linux x64 · ARM64, macOS arm64 · x64 — 패키지가 있는 3종은 패키지 · 설치본 · 압축 파일만 소비자까지). release는 태그가 아니라 건너뜀 |
+| X1 | W2 · L1 비교 | `Determinism` 시험 해시 · 벤치마크 500 Agent 해시 | Windows MSVC = Linux GCC (`cf36049233bfa353`, `ef7b85af58d89343`). **C2에서 이 일치가 우연임을 확인** — X2 |
+| X2 | C2의 `determinism-*.txt` 6개 비교 → 원인 수정 → W2 재실행 | 시험 해시 | C2에서 두 무리로 갈림: {Windows x64 · ARM64 MSVC, Linux x64 GCC} = `cf36049233bfa353`, {Linux ARM64 GCC, macOS arm64 · x64 Apple Clang} = `787c529f21b8c5e5`. 원인은 SDK가 아니라 **시험 입력**: 한 함수 호출의 인자 안에서 난수를 여러 번 뽑아, 인자 평가 순서(MSVC · x64 GCC 오른쪽→왼쪽, Clang · ARM64 GCC 왼쪽→오른쪽)에 따라 다른 지도가 만들어짐. 난수를 먼저 순서대로 뽑도록 고친 뒤 Windows x64 MSVC Debug · Release가 `787c529f21b8c5e5` — 이전에 왼쪽→오른쪽 무리가 낸 값과 같음. 이 값을 시험에 고정(`cross-platform pinned hash`). 6개 플랫폼 전체의 고정값 통과는 다음 CI 실행으로 확인 |
 
 ## 1. 0.1.0 필수 범위
 
@@ -39,14 +41,14 @@
 | 비동기 Path Query (우선순위 · 취소 · 예산 · JobSystem) | VERIFIED | `test_scheduler` · `AxiontelaJobs` |
 | Navigation Agent 기반 API | VERIFIED | `test_agent` · `Scenario` · Stress 10 000 Agent |
 | 결정론 모드 (같은 기계, Worker 수 무관) | VERIFIED | `Determinism` 시험 (W1 · W2), 벤치마크 해시 일치 (W3) |
-| 결정론 — 플랫폼 간 결과 일치 | TESTED | x64 Windows MSVC ↔ Linux GCC 일치 (X1). ARM64 · macOS · Clang 미확인 — 이 두 조합 밖에서는 보장하지 않음 |
+| 결정론 — 플랫폼 간 결과 일치 | TESTED | X2: 같은 입력이면 C2의 6개 플랫폼 중 왼쪽→오른쪽 3종과 수정 후 Windows x64가 같은 해시. 고정값 시험이 6개 플랫폼 모두에서 통과하면 VERIFIED |
 | C ABI + 순수 C 시험 | VERIFIED | `test_capi.c` · `test_capi.cpp` · 예제 05 |
 | Axiontela 연동 (패키지 · JobSystem · Random · Hash) | VERIFIED | W1 · W2 (PACKAGE 모드, SHA-256 확인) |
 | Unit · Integration · Regression · Fuzz(고정 시드) · Stress 시험 | VERIFIED | W1 · W2 |
 | libFuzzer 대상 | VERIFIED | C1 — Clang 19 ASan + libFuzzer 120초, 충돌 · 새니타이저 오류 없음 |
 | Benchmark 실제 실행 | VERIFIED | W3 (Windows x64만) |
 | 측정 기반 최적화 1건 (Agent 변경 구간 검증) | VERIFIED | 전후 측정 [docs/PERFORMANCE.md §4](docs/PERFORMANCE.md) |
-| GitHub Actions 워크플로 | TESTED | C1에서 실행. 워크플로 결함 3건 수정 후 재실행 필요 |
+| GitHub Actions 워크플로 | VERIFIED | C2 — 모든 작업 통과 (release 작업은 태그 때만 실행 — 미실행) |
 | 바이너리 패키지 생성 | VERIFIED | Windows x64 (W5 · zip) · Linux x64 GNU (L4 · tar.gz). 내부 소스 없음, 파일별 · 압축 체크섬 `sha256sum -c` 통과 |
 | `find_package` 외부 소비 프로젝트 | VERIFIED | 압축 파일만으로: W5 (Windows) · L4 (Linux) |
 | README · API 문서 · 전체 문서 | VERIFIED | 문서 목록: [README.md](README.md#문서) |
@@ -64,15 +66,15 @@
 | Windows ARM64 MSVC | VERIFIED | C1 (빌드 · Debug/Release 시험, Axiontela SOURCE) |
 | Linux x64 GCC 14 | VERIFIED | L1 (C ABI는 정적 — DEPENDENCIES.md "알려진 Axiontela 문제") |
 | Linux x64 Clang TSan | VERIFIED | C1 |
-| Linux x64 Clang ASan/UBSan | TODO | C1에서 C 예제 링크 실패 → 수정 후 CI 재실행 필요 |
+| Linux x64 Clang ASan/UBSan | VERIFIED | C2 (Clang 19, `halt_on_error=1`, LeakSanitizer). 로컬 Docker 실행(L2)은 미완료 |
 | Linux ARM64 GCC | VERIFIED | C1 (빌드 · Debug/Release 시험, Axiontela SOURCE) |
 | macOS arm64 Apple Clang | VERIFIED | C1 (빌드 · Debug/Release 시험 · 패키지 · 설치본 소비자) |
-| macOS x64 Apple Clang | TODO | 러너 라벨을 `macos-15-intel`로 고친 뒤 실행 필요 |
+| macOS x64 Apple Clang | VERIFIED | C2 (`macos-15-intel`, 빌드 · Debug/Release 시험, Axiontela SOURCE) |
 
 ## 3. 남은 작업 (0.1.0 출시 전)
 
-1. 저장소 생성 · 푸시 후 CI 전 행렬 결과를 §2에 기록 (macOS · ARM64 · 공유 라이브러리 · Linux 새니타이저 · fuzz).
-2. macOS · ARM64 결정론 해시를 X1과 비교 (CI `determinism-*.txt` 산출물).
+1. 결정론 고정값(X2)이 CI 6개 플랫폼 모두에서 통과하는지 확인 → 플랫폼 간 결정론 VERIFIED.
+2. Windows x64 Clang 프리셋 · CI 작업 추가.
 3. Axiontela 정적 패키지를 PIC로 다시 내도록 Axiontela 쪽에 요청 → Linux 패키지의 공유 C ABI 복구.
 4. 태그 `v0.1.0` → Release 초안 검토 후 게시.
 

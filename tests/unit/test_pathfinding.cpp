@@ -207,13 +207,15 @@ TEST_CASE("Graph search: random graphs match reference Dijkstra") {
         GraphBuilder b;
         const u32 n = 300;
         for (u32 i = 0; i < n; ++i) {
-            b.addNode({rng.rangeF32(0, 100), rng.rangeF32(0, 20), rng.rangeF32(0, 100)}, static_cast<AreaId>(rng.below(3)));
+            const Vec3 pos{rng.rangeF32(0, 100), rng.rangeF32(0, 20), rng.rangeF32(0, 100)};
+            b.addNode(pos, static_cast<AreaId>(rng.below(3)));
         }
         for (u32 i = 0; i < n * 3; ++i) {
             const NodeId a = rng.below(n);
             const NodeId c = rng.below(n);
             // 비용 = 거리 × (1..3), 일부 단방향
-            b.addEdge(a, c, -1.f, static_cast<AreaId>(rng.below(3)), rng.chance(0.8f));
+            const AreaId area = static_cast<AreaId>(rng.below(3));
+            b.addEdge(a, c, -1.f, area, rng.chance(0.8f));
         }
         auto g = *b.build();
         QueryFilter f;

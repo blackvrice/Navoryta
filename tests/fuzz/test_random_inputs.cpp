@@ -43,13 +43,22 @@ TEST_CASE("Fuzz: random world edits and queries keep invariants") {
         for (int op = 0; op < 300; ++op) {
             switch (rng.below(6)) {
             case 0:
-                (void)w.setCell(l, static_cast<i32>(rng.below(90)) - 10, static_cast<i32>(rng.below(90)) - 10,
-                                static_cast<u8>(rng.below(256)), static_cast<AreaId>(rng.below(70)));
+            {
+                // 인자 평가 순서는 정해져 있지 않다 — 같은 시드가 모든 플랫폼에서 같은 입력이 되도록 먼저 뽑는다
+                const i32 x = static_cast<i32>(rng.below(90)) - 10;
+                const i32 y = static_cast<i32>(rng.below(90)) - 10;
+                const u8 cost = static_cast<u8>(rng.below(256));
+                const AreaId area = static_cast<AreaId>(rng.below(70));
+                (void)w.setCell(l, x, y, cost, area);
                 break;
+            }
             case 1:
-                (void)w.fillRect(l, static_cast<i32>(rng.nextU32()), static_cast<i32>(rng.nextU32()),
-                                 static_cast<i32>(rng.nextU32()), static_cast<i32>(rng.nextU32()), 0, 0);
+            {
+                const i32 r[4] = {static_cast<i32>(rng.nextU32()), static_cast<i32>(rng.nextU32()),
+                                  static_cast<i32>(rng.nextU32()), static_cast<i32>(rng.nextU32())};
+                (void)w.fillRect(l, r[0], r[1], r[2], r[3], 0, 0);
                 break;
+            }
             case 2: {
                 ObstacleDesc d;
                 d.shape = static_cast<ObstacleShape>(rng.below(4));
@@ -127,7 +136,9 @@ TEST_CASE("Fuzz: random graphs and agents with wild parameters") {
             b.addNode({rng.rangeF32(-50, 50), rng.rangeF32(-50, 50), rng.rangeF32(-50, 50)});
         }
         for (u32 i = 0; i < n * 2; ++i) {
-            b.addEdge(rng.below(n), rng.below(n), rng.chance(0.1f) ? 0.f : -1.f);
+            const u32 from = rng.below(n);
+            const u32 to = rng.below(n);
+            b.addEdge(from, to, rng.chance(0.1f) ? 0.f : -1.f);
         }
         NavWorld w;
         auto l = *w.addGraphLayer(*b.build());
@@ -145,7 +156,8 @@ TEST_CASE("Fuzz: random graphs and agents with wild parameters") {
         }
         for (int t = 0; t < 50; ++t) {
             if (rng.chance(0.2f)) {
-                (void)w.setNodeEnabled(l, rng.below(n + 5), rng.chance(0.5f));
+                const u32 node = rng.below(n + 5);
+                (void)w.setNodeEnabled(l, node, rng.chance(0.5f));
             }
             s.update();
             agents.update(rng.chance(0.1f) ? wildFloat(rng) : 0.05f);
@@ -185,9 +197,13 @@ TEST_CASE("Fuzz: C API with garbage arguments") {
             (void)navoryta_find_path(world, id, a, b, nullptr, nullptr, path);
             break;
         case 2:
-            (void)navoryta_grid_set_cell(world, id, static_cast<int32_t>(rng.nextU32()),
-                                         static_cast<int32_t>(rng.nextU32()), 0, static_cast<uint8_t>(rng.below(256)));
+        {
+            const int32_t x = static_cast<int32_t>(rng.nextU32());
+            const int32_t y = static_cast<int32_t>(rng.nextU32());
+            const uint8_t area = static_cast<uint8_t>(rng.below(256));
+            (void)navoryta_grid_set_cell(world, id, x, y, 0, area);
             break;
+        }
         case 3:
             (void)navoryta_query_take(world, id, path);
             break;

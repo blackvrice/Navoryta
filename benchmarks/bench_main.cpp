@@ -269,7 +269,10 @@ LayerHandle randomGrid(NavWorld& w, u32 n, f32 density, u64 seed) {
     axiontela::random::CounterRng rng(seed);
     const u32 walls = static_cast<u32>(static_cast<f32>(n) * static_cast<f32>(n) * density);
     for (u32 i = 0; i < walls; ++i) {
-        (void)w.setCellCost(l, static_cast<i32>(rng.below(n)), static_cast<i32>(rng.below(n)), 0);
+        // 인자 평가 순서는 정해져 있지 않다 — 플랫폼 간 같은 지도가 되도록 먼저 뽑는다
+        const i32 x = static_cast<i32>(rng.below(n));
+        const i32 y = static_cast<i32>(rng.below(n));
+        (void)w.setCellCost(l, x, y, 0);
     }
     return l;
 }
@@ -511,8 +514,8 @@ void benchObstacles() {
     });
     measure("Obstacle", "move_100+publish", params, 100, [&](u64) {
         for (int k = 0; k < 100; ++k) {
-            (void)w.moveObstacle(obs[rng.below(static_cast<u32>(obs.size()))],
-                                 {rng.rangeF32(0, static_cast<f32>(n)), 0, rng.rangeF32(0, static_cast<f32>(n))});
+            const ObstacleHandle o = obs[rng.below(static_cast<u32>(obs.size()))];
+            (void)w.moveObstacle(o, {rng.rangeF32(0, static_cast<f32>(n)), 0, rng.rangeF32(0, static_cast<f32>(n))});
         }
         (void)w.snapshot();
     });

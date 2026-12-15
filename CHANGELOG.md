@@ -35,6 +35,8 @@
 - GCC 14 `-Werror=mismatched-new-delete` 오탐으로 벤치마크 빌드 실패(할당 계수용 전역 new/delete 교체).
 - Windows에서 만든 패키지의 `checksums.sha256` · `.sha256`이 CRLF여서 `sha256sum -c`가 실패함(`tools/package.cmake`).
 - Clang 새니타이저 빌드에서 순수 C 예제가 새니타이저 C++ 런타임(UBSan vptr · typeinfo → libstdc++)을 링크하지 못함 → 새니타이저 빌드에서 C++ 드라이버로 링크.
+- 결정론 시험 · 벤치마크 · fuzz 시험이 함수 인자 안에서 난수를 여러 번 뽑아, 인자 평가 순서에 따라 플랫폼마다 다른 입력을 만듦
+  (CI에서 해시가 두 무리로 갈려 발견) → 난수를 먼저 순서대로 뽑고, 플랫폼 간 해시를 시험에 고정.
 - `GraphBuilder::build` 실패 시 빌더가 비워짐, `PointGrid` 최근접 탐색이 먼 점을 놓침, 실행 중 질의 `release` 후 통계가 틀어짐.
 
 ### 성능

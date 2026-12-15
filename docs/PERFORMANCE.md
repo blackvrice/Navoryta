@@ -95,3 +95,5 @@ C ABI는 호출마다 World의 최신 Snapshot을 얻습니다. 아주 작은 �
 ## 7. 결정론 확인 (벤치마크 부산물)
 
 500 Agent × 120 틱, Deterministic 모드: Worker 0 · 1 · 4의 상태 해시가 같음(`ef7b85af58d89343`).
+벤치마크 지도 생성의 인자 평가 순서 결함([DETERMINISM.md](DETERMINISM.md))을 고친 뒤에는 입력 지도가 바뀌어 Windows x64 MSVC에서
+`414820a8a1fee72d`입니다(Worker 0 · 1 · 4 일치). 위 표의 시간은 수정 전 지도로 잰 값입니다.

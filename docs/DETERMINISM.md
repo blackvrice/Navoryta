@@ -31,8 +31,15 @@
 |---|---|---|
 | 같은 플랫폼 · 반복 실행 동일 | VERIFIED (Windows x64 MSVC Debug · Release) | `tests/deterministic` |
 | Worker 0 · 1 · 4 동일 | VERIFIED (같은 플랫폼) | `tests/deterministic`, `tests/unit/test_scheduler.cpp` |
-| Windows x64 MSVC 19.44 ↔ Linux x64 GCC 14.2 (Release) | **일치 확인** — 두 시나리오 해시 `cf36049233bfa353` · `ef7b85af58d89343` | `tests/deterministic`, 벤치마크 Determinism 행 |
-| 그 밖의 조합 (ARM64 · macOS · Clang · Debug ↔ Release) | **미검증** | CI가 `determinism-<platform>.txt`를 남깁니다. 비교 결과가 쌓이기 전에는 보장하지 않습니다 |
+| CI 6개 플랫폼 (Windows x64 · ARM64 MSVC, Linux x64 · ARM64 GCC 14, macOS arm64 · x64 Apple Clang) | **시험 결함 수정 후 재확인 중** — 아래 참고. 고정값 `787c529f21b8c5e5`를 `tests/deterministic`이 검사 | `tests/deterministic` (`cross-platform pinned hash`) |
+| Windows x64 MSVC Debug ↔ Release | 일치 (고정값 통과) | 같은 시험 |
+
+첫 CI 실행에서 해시가 두 무리로 갈렸습니다. 원인은 SDK가 아니라 시험이 한 함수 호출의 인자 안에서 난수를 여러 번 뽑은 것입니다.
+C++은 함수 인자의 평가 순서를 정하지 않습니다(MSVC · x64 GCC는 오른쪽→왼쪽, Clang · ARM64 GCC는 왼쪽→오른쪽). 그래서 플랫폼마다
+다른 지도가 만들어졌습니다. 이전에 적었던 Windows ↔ Linux x64 일치(`cf36049233bfa353`)는 두 컴파일러가 우연히 같은 순서를 쓴 결과였습니다.
+
+**사용자 코드에도 같은 규칙이 필요합니다**: 결정론 입력을 만들 때 난수 · 상태를 바꾸는 호출을 한 함수 호출의 인자 여러 곳에 두지 말고
+먼저 지역 변수에 순서대로 받으십시오. 중괄호 초기화 `{a(), b()}`는 왼쪽→오른쪽이 보장됩니다.
 
 플랫폼 간 일치는 libm(`sqrt`는 IEEE 정확하지만 다른 함수는 아님) · 컴파일러 최적화 차이로 깨질 수 있습니다.
 0.1.0 탐색 경로는 `sqrt`와 사칙연산만 쓰고 `-ffp-contract=off`(FMA 합치기 금지)로 빌드합니다. 위 x64 두 조합은 실제로 일치했지만, 확인하지 않은 조합은 보장으로 적지 않습니다.

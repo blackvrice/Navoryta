@@ -19,7 +19,8 @@ TEST_CASE("Integration/Axiontela: concurrent synchronous queries on one snapshot
     auto l = *w.addGridLayer({.width = 256, .height = 256});
     axiontela::random::CounterRng rng(5);
     for (int i = 0; i < 3000; ++i) {
-        (void)w.setCellCost(l, static_cast<i32>(rng.below(256)), static_cast<i32>(rng.below(256)), 0);
+        const i32 x = static_cast<i32>(rng.below(256));
+        (void)w.setCellCost(l, x, static_cast<i32>(rng.below(256)), 0);
     }
     NavQuery q(w.snapshot());
     constexpr usize kQueries = 400;

@@ -84,7 +84,9 @@ TEST_CASE("Stress: 4096x4096 grid long path and chunked edits") {
     CHECK(p.cost > 4096.f * 32.f);
     // 반복 편집 → Snapshot 마다 바뀐 청크만 복제
     for (int i = 0; i < 200; ++i) {
-        REQUIRE(w.setCellCost(l, static_cast<i32>(rng.below(4096)), static_cast<i32>(rng.below(4096)), 2));
+        const i32 x = static_cast<i32>(rng.below(4096));
+        const i32 y = static_cast<i32>(rng.below(4096));
+        REQUIRE(w.setCellCost(l, x, y, 2));
         (void)w.snapshot();
     }
     CHECK(w.revision() > 200);

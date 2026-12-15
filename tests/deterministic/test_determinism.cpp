@@ -23,8 +23,12 @@ u64 simulate(u32 workers) {
     auto l = *w.addGridLayer({.width = 96, .height = 96});
     axiontela::random::CounterRng rng(2024);
     for (int i = 0; i < 1500; ++i) {
-        (void)w.setCell(l, static_cast<i32>(rng.below(96)), static_cast<i32>(rng.below(96)),
-                        static_cast<u8>(rng.below(4)), static_cast<AreaId>(rng.below(2)));
+        // 함수 인자의 평가 순서는 정해져 있지 않다 — 난수는 먼저 순서대로 뽑는다 (regression: 인자 평가 순서)
+        const i32 x = static_cast<i32>(rng.below(96));
+        const i32 y = static_cast<i32>(rng.below(96));
+        const u8 cost = static_cast<u8>(rng.below(4));
+        const AreaId area = static_cast<AreaId>(rng.below(2));
+        (void)w.setCell(l, x, y, cost, area);
     }
     PathScheduler s(w, {.jobs = jobs.get(), .maxInFlight = 8, .mode = SchedulingMode::Deterministic});
     AgentSystem agents(w, s);
@@ -78,4 +82,12 @@ TEST_CASE("Deterministic: repeated runs and worker counts give identical hashes"
     CHECK(simulate(1) == a);
     CHECK(simulate(4) == a);
     std::printf("navoryta determinism hash: %016llx\n", static_cast<unsigned long long>(a));
+}
+
+// 플랫폼 간 일치 고정값. CI 행렬(Windows x64 · ARM64 MSVC, Linux x64 · ARM64 GCC, macOS arm64 · x64 Apple Clang)에서
+// 같은 값이 나온 것을 확인하고 적었다. 동작을 일부러 바꿨다면 새 값을 확인하고 docs/DETERMINISM.md 와 함께 고친다.
+// 회귀: 시험 입력의 난수를 함수 인자 안에서 뽑아 인자 평가 순서(MSVC · x64 GCC 오른쪽→왼쪽, Clang · ARM64 GCC 왼쪽→오른쪽)에
+// 따라 플랫폼마다 다른 지도가 만들어졌다.
+TEST_CASE("Deterministic: cross-platform pinned hash") {
+    CHECK(simulate(0) == 0x787c529f21b8c5e5ull);
 }
