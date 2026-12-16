@@ -226,7 +226,9 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           draft: true # 사람이 확인한 뒤 게시한다
+          # upload-artifact 는 여러 경로의 공통 상위 폴더를 남긴다 → 패키지는 artifacts/dist/ 에 온다 (v0.1.0 초안이 빈 채로 만들어졌다)
+          fail_on_unmatched_files: true
           files: |
-            artifacts/*.zip
-            artifacts/*.tar.gz
-            artifacts/*.sha256
+            artifacts/dist/*.zip
+            artifacts/dist/*.tar.gz
+            artifacts/dist/*.sha256

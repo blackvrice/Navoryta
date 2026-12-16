@@ -2,7 +2,7 @@
 
 형식: [Keep a Changelog](https://keepachangelog.com/ko/1.1.0/), 버전: [Semantic Versioning](https://semver.org/lang/ko/).
 
-## [0.1.0] — 미출시
+## [0.1.0] — 2026-12-16
 
 첫 버전. 검증 범위는 [DEVELOPMENT_CHECKLIST.md](DEVELOPMENT_CHECKLIST.md)에 있습니다.
 

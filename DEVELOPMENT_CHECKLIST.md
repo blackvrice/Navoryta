@@ -22,6 +22,7 @@
 | X2 | C2의 `determinism-*.txt` 6개 비교 → 원인 수정 → W2 재실행 | 시험 해시 | C2에서 두 무리로 갈림: {Windows x64 · ARM64 MSVC, Linux x64 GCC} = `cf36049233bfa353`, {Linux ARM64 GCC, macOS arm64 · x64 Apple Clang} = `787c529f21b8c5e5`. 원인은 SDK가 아니라 **시험 입력**: 한 함수 호출의 인자 안에서 난수를 여러 번 뽑아, 인자 평가 순서(MSVC · x64 GCC 오른쪽→왼쪽, Clang · ARM64 GCC 왼쪽→오른쪽)에 따라 다른 지도가 만들어짐. 난수를 먼저 순서대로 뽑도록 고친 뒤 Windows x64 MSVC Debug · Release가 `787c529f21b8c5e5` — 이전에 왼쪽→오른쪽 무리가 낸 값과 같음. 이 값을 시험에 고정(`cross-platform pinned hash`) |
 | W6 | Windows x64 MSVC 19.44, Release | `TieBreak` 추가 뒤: 같은 프로세스 A/B(옛 · 새 `searchPath`를 번갈아, 256² · 1024² 벽 20 %, 3회) · Sandbox 옛 `findPath` ↔ Navoryta 기반 `findPath` 비교 하네스(무작위 지도 15만 2천 질의) | 기본 모드 p50 비율 0.96 ‥ 1.02(잡음 범위 — 힙 항목 12 바이트 유지, 모드는 컴파일 시점 분기). 비교 하네스 불일치 0 |
 | C3 | GitHub Actions run 49541899664 (커밋 fcdda04) | 행렬 전체 | 모든 작업 통과 — 고정값 `787c529f21b8c5e5`가 6개 플랫폼(Windows x64 · ARM64 MSVC, Linux x64 · ARM64 GCC 14, macOS arm64 · x64 Apple Clang) Debug · Release에서 모두 통과. macos-clang은 첫 시도에서 러너를 못 받아 취소(GitHub 용량) → 그 작업만 다시 실행해 통과 |
+| C4 | GitHub Actions run 49797080438 (main 4f6f1d5) · run 49799077425 (태그 v0.1.0) | 행렬 전체 | 두 번 모두 모든 작업 통과 — 잠금 파일 소비자(`LOCKFILE_MODE`) 포함. 태그 실행의 release 작업은 초안을 **빈 채로** 만들었다(파일 경로 `artifacts/*` ↔ 실제 `artifacts/dist/*`) → 같은 실행의 패키지 3개를 내려받아 `.sha256` 확인 · 소스 없음 · `TieBreak` 헤더 확인 뒤 손으로 올려 게시. 워크플로 경로 수정(`fail_on_unmatched_files`)은 다음 태그에서 확인 |
 
 ## 1. 0.1.0 필수 범위
 
@@ -56,7 +57,7 @@
 | `find_package` 외부 소비 프로젝트 | VERIFIED | 압축 파일만으로: W5 (Windows) · L4 (Linux) |
 | README · API 문서 · 전체 문서 | VERIFIED | 문서 목록: [README.md](README.md#문서) |
 | Nova FFI | BLOCKED | Nova `foreign` 미구현 — 요구 사항 문서만 ([bindings/nova/README.md](bindings/nova/README.md)) |
-| GitHub Release 배포 | TODO | 저장소 공개됨. 전 행렬 통과 후 태그 `v0.1.0` (소유자 확인) |
+| GitHub Release 배포 | VERIFIED | C4 — [v0.1.0](https://github.com/blackvrice/Navoryta/releases/tag/v0.1.0) 게시: windows-x64-msvc · linux-x64-gnu · macos-arm64-appleclang (정적) + `.sha256`. ARM64 · macOS x64 는 빌드 · 시험만, 패키지 없음. 자동 업로드는 다음 태그에서 확인 |
 
 ## 2. 플랫폼
 
@@ -74,10 +75,11 @@
 | macOS arm64 Apple Clang | VERIFIED | C1 (빌드 · Debug/Release 시험 · 패키지 · 설치본 소비자) |
 | macOS x64 Apple Clang | VERIFIED | C2 (`macos-15-intel`, 빌드 · Debug/Release 시험, Axiontela SOURCE) |
 
-## 3. 남은 작업 (0.1.0 출시 전)
+## 3. 남은 작업 (0.1.0 출시 뒤)
 
 1. Windows x64 Clang 프리셋 · CI 작업 추가.
 2. Axiontela 정적 패키지를 PIC로 다시 내도록 Axiontela 쪽에 요청 → Linux 패키지의 공유 C ABI 복구.
-3. 태그 `v0.1.0` → Release 초안 검토 후 게시.
+3. 다음 태그에서 release 작업이 패키지를 스스로 올리는지 확인 (C4 — v0.1.0 은 손으로 올림).
+4. ARM64 · macOS x64 패키지를 행렬에 추가 (지금은 빌드 · 시험만).
 
 이후 계획: [ROADMAP.md](ROADMAP.md).
